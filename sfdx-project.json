@@ -1,0 +1,12 @@
+{
+  "packageDirectories": [
+    {
+      "path": "flows",
+      "default": true
+    }
+  ],
+  "name": "flowsnippet-free-templates",
+  "namespace": "",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "60.0"
+}

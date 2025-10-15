@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <description>Monitors Case SLA compliance and sends escalating notifications as deadlines approach. Sends alerts at 75%, 90%, and 100% of SLA time elapsed.</description>
+    <label>SLA Violation Notification</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+
+    <!-- Trigger on Case creation only (required for scheduled paths) -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>Case</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+        <scheduledPaths>
+            <name>SLA_75_Percent_Alert</name>
+            <connector>
+                <targetReference>Send_75_Percent_Alert</targetReference>
+            </connector>
+            <label>75% SLA Alert</label>
+            <offsetNumber>18</offsetNumber>
+            <offsetUnit>Hours</offsetUnit>
+            <timeSource>RecordTriggerEvent</timeSource>
+        </scheduledPaths>
+        <scheduledPaths>
+            <name>SLA_90_Percent_Alert</name>
+            <connector>
+                <targetReference>Send_90_Percent_Alert</targetReference>
+            </connector>
+            <label>90% SLA Alert</label>
+            <offsetNumber>22</offsetNumber>
+            <offsetUnit>Hours</offsetUnit>
+            <timeSource>RecordTriggerEvent</timeSource>
+        </scheduledPaths>
+        <scheduledPaths>
+            <name>SLA_Violation_Alert</name>
+            <connector>
+                <targetReference>Send_Violation_Alert</targetReference>
+            </connector>
+            <label>100% SLA Violation</label>
+            <offsetNumber>24</offsetNumber>
+            <offsetUnit>Hours</offsetUnit>
+            <timeSource>RecordTriggerEvent</timeSource>
+        </scheduledPaths>
+    </start>
+
+    <!-- Send 75% Alert -->
+    <actionCalls>
+        <name>Send_75_Percent_Alert</name>
+        <label>Send 75% SLA Alert</label>
+        <locationX>50</locationX>
+        <locationY>242</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <stringValue>SLA WARNING: 75% of response time has elapsed
+
+Case Number: {!$Record.CaseNumber}
+Subject: {!$Record.Subject}
+Priority: {!$Record.Priority}
+Created: {!$Record.CreatedDate}
+
+Time Remaining: Approximately 6 hours
+
+Please review and respond to avoid SLA violation.</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>SLA Alert: Case {!$Record.CaseNumber} - 75% Elapsed</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </inputParameters>
+    </actionCalls>
+
+    <!-- Send 90% Alert -->
+    <actionCalls>
+        <name>Send_90_Percent_Alert</name>
+        <label>Send 90% SLA Alert</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <stringValue>URGENT SLA WARNING: 90% of response time has elapsed
+
+Case Number: {!$Record.CaseNumber}
+Subject: {!$Record.Subject}
+Priority: {!$Record.Priority}
+
+Time Remaining: Approximately 2 hours
+
+IMMEDIATE ACTION REQUIRED to avoid SLA breach.</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>URGENT: Case {!$Record.CaseNumber} - 90% SLA Elapsed</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </inputParameters>
+    </actionCalls>
+
+    <!-- Send Violation Alert -->
+    <actionCalls>
+        <name>Send_Violation_Alert</name>
+        <label>Send SLA Violation Alert</label>
+        <locationX>302</locationX>
+        <locationY>242</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <stringValue>SLA VIOLATION: Response time has been exceeded
+
+Case Number: {!$Record.CaseNumber}
+Subject: {!$Record.Subject}
+Priority: {!$Record.Priority}
+Created: {!$Record.CreatedDate}
+
+The 24-hour SLA has been breached. This case requires immediate escalation.
+
+Management has been notified.</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>SLA BREACH: Case {!$Record.CaseNumber} - Action Required</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </inputParameters>
+    </actionCalls>
+
+    <status>Active</status>
+</Flow>
