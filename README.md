@@ -2,7 +2,7 @@
 
 > 10 production-ready Salesforce Flow templates - **Free Forever**
 
-[![Deploy to Salesforce](https://raw.githubusercontent.com/afawcett/githubsfdeploy/master/deploy.png)](https://githubsfdeploy.herokuapp.com/app/githubdeploy/YOUR-GITHUB-USERNAME/flowsnippet-free-templates)
+[![Deploy to Salesforce](https://raw.githubusercontent.com/afawcett/githubsfdeploy/master/deploy.png)](https://githubsfdeploy.herokuapp.com/app/githubdeploy/fauzirentah/flowsnippet-free-templates)
 
 ## 🚀 Quick Deploy
 
@@ -56,7 +56,7 @@ If you prefer to install manually or need to customize before deployment:
 
 ```bash
 # Clone this repository
-git clone https://github.com/YOUR-GITHUB-USERNAME/flowsnippet-free-templates.git
+git clone https://github.com/fauzirentah/flowsnippet-free-templates.git
 cd flowsnippet-free-templates
 
 # Authenticate with your Salesforce org
@@ -288,8 +288,8 @@ Need help?
 
 - **Documentation**: [FlowSnippet.com/docs](https://flowsnippet.com/templates)
 - **Video Tutorials**: Coming soon!
-- **Community**: [GitHub Discussions](https://github.com/YOUR-GITHUB-USERNAME/flowsnippet-free-templates/discussions)
-- **Issues**: [Report a Bug](https://github.com/YOUR-GITHUB-USERNAME/flowsnippet-free-templates/issues)
+- **Community**: [GitHub Discussions](https://github.com/fauzirentah/flowsnippet-free-templates/discussions)
+- **Issues**: [Report a Bug](https://github.com/fauzirentah/flowsnippet-free-templates/issues)
 
 ---
 
