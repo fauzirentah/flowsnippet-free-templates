@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <description>Calculates an Account health score based on open opportunities and case volume. Updates the Account Description with health status and sends alerts for at-risk accounts.</description>
+    <label>Account Health Score Calculator</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+
+    <!-- Variables for score calculation -->
+    <variables>
+        <name>varHealthScore</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>50.0</numberValue>
+        </value>
+    </variables>
+
+    <!-- Trigger on Account update -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Open_Opportunities</targetReference>
+        </connector>
+        <object>Account</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+
+    <!-- Get Open Opportunities -->
+    <recordLookups>
+        <name>Get_Open_Opportunities</name>
+        <label>Count Open Opportunities</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Open_Cases</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AccountId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Opportunity</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+
+    <!-- Get Open Cases -->
+    <recordLookups>
+        <name>Get_Open_Cases</name>
+        <label>Count Open Cases</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Determine_Health_Status</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AccountId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Case</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+
+    <!-- Determine Health Status based on Opportunities and Cases -->
+    <decisions>
+        <name>Determine_Health_Status</name>
+        <label>Determine Health Status</label>
+        <locationX>176</locationX>
+        <locationY>350</locationY>
+        <defaultConnector>
+            <targetReference>Update_Red_Status</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Red (Poor Health)</defaultConnectorLabel>
+
+        <!-- Green: Has opportunities and no cases -->
+        <rules>
+            <name>Green_Health</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Open_Opportunities</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Open_Cases</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Green_Status</targetReference>
+            </connector>
+            <label>Green (Healthy)</label>
+        </rules>
+
+        <!-- Yellow: Has opportunities but also has cases -->
+        <rules>
+            <name>Yellow_Health</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Open_Opportunities</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Yellow_Status</targetReference>
+            </connector>
+            <label>Yellow (At Risk)</label>
+        </rules>
+    </decisions>
+
+    <!-- Update Green Status -->
+    <recordUpdates>
+        <name>Update_Green_Status</name>
+        <label>Update to Green Status</label>
+        <locationX>50</locationX>
+        <locationY>566</locationY>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>✅ Healthy Account - Active opportunities with no open cases</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+
+    <!-- Update Yellow Status -->
+    <recordUpdates>
+        <name>Update_Yellow_Status</name>
+        <label>Update to Yellow Status</label>
+        <locationX>176</locationX>
+        <locationY>566</locationY>
+        <connector>
+            <targetReference>Send_At_Risk_Alert</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>⚠️ At Risk Account - Has opportunities but also open cases</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+
+    <!-- Update Red Status -->
+    <recordUpdates>
+        <name>Update_Red_Status</name>
+        <label>Update to Red Status</label>
+        <locationX>302</locationX>
+        <locationY>566</locationY>
+        <connector>
+            <targetReference>Send_Critical_Alert</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>🔴 CRITICAL - Poor health: No open opportunities</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+
+    <!-- Send At Risk Alert -->
+    <actionCalls>
+        <name>Send_At_Risk_Alert</name>
+        <label>Send At-Risk Alert</label>
+        <locationX>176</locationX>
+        <locationY>674</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <stringValue>Account Health Alert: AT RISK
+
+Account: {!$Record.Name}
+Status: At Risk
+
+This account has open opportunities but also open support cases. Please review and take action.</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>Account At Risk: {!$Record.Name}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.Owner.Email</elementReference>
+            </value>
+        </inputParameters>
+    </actionCalls>
+
+    <!-- Send Critical Alert -->
+    <actionCalls>
+        <name>Send_Critical_Alert</name>
+        <label>Send Critical Alert</label>
+        <locationX>302</locationX>
+        <locationY>674</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <stringValue>CRITICAL: Account Health POOR
+
+Account: {!$Record.Name}
+Status: CRITICAL
+
+This account has no open opportunities. High churn risk - immediate attention required.</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>CRITICAL: {!$Record.Name} - Poor Health</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.Owner.Email</elementReference>
+            </value>
+        </inputParameters>
+    </actionCalls>
+
+    <status>Active</status>
+</Flow>
