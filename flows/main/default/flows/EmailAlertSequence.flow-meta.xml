@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <description>Sends automated email sequence to new Leads: immediate welcome, 3-day follow-up, 7-day check-in. Helps nurture leads automatically.</description>
+    <label>Email Alert Sequence</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+
+    <!-- Trigger on Lead creation -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Send_Welcome_Email</targetReference>
+        </connector>
+        <object>Lead</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+        <scheduledPaths>
+            <name>Send_Day_3_Email</name>
+            <connector>
+                <targetReference>Send_Followup_Email_Day3</targetReference>
+            </connector>
+            <label>Day 3 Follow-up</label>
+            <offsetNumber>3</offsetNumber>
+            <offsetUnit>Days</offsetUnit>
+            <timeSource>RecordTriggerEvent</timeSource>
+        </scheduledPaths>
+        <scheduledPaths>
+            <name>Send_Day_7_Email</name>
+            <connector>
+                <targetReference>Send_Checkin_Email_Day7</targetReference>
+            </connector>
+            <label>Day 7 Check-in</label>
+            <offsetNumber>7</offsetNumber>
+            <offsetUnit>Days</offsetUnit>
+            <timeSource>RecordTriggerEvent</timeSource>
+        </scheduledPaths>
+    </start>
+
+    <!-- Email 1: Immediate Welcome -->
+    <actionCalls>
+        <name>Send_Welcome_Email</name>
+        <label>Send Welcome Email</label>
+        <locationX>50</locationX>
+        <locationY>134</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <stringValue>Hello {!$Record.FirstName},
+
+Thank you for your interest! We're excited to learn more about your needs.
+
+Our team will be reaching out within 24 hours to discuss how we can help {!$Record.Company} achieve its goals.
+
+In the meantime, feel free to reply to this email with any questions.
+
+Best regards,
+Sales Team</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>Welcome! Thanks for Your Interest</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.Email</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <stringValue>noreply@company.com</stringValue>
+            </value>
+        </inputParameters>
+    </actionCalls>
+
+    <!-- Email 2: Day 3 Follow-up -->
+    <actionCalls>
+        <name>Send_Followup_Email_Day3</name>
+        <label>Send Day 3 Follow-Up</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <stringValue>Hello {!$Record.FirstName},
+
+Just checking in! We wanted to see if you had any questions about our solutions.
+
+We've helped companies like {!$Record.Company} with:
+- Increasing productivity
+- Reducing costs
+- Improving customer satisfaction
+
+Would you like to schedule a quick 15-minute call to discuss your specific needs?
+
+Reply to this email or call us directly.
+
+Best regards,
+Sales Team</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>Quick Check-In - Any Questions?</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.Email</elementReference>
+            </value>
+        </inputParameters>
+    </actionCalls>
+
+    <!-- Email 3: Day 7 Check-in -->
+    <actionCalls>
+        <name>Send_Checkin_Email_Day7</name>
+        <label>Send Day 7 Check-In</label>
+        <locationX>302</locationX>
+        <locationY>134</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <stringValue>Hello {!$Record.FirstName},
+
+We hope this email finds you well!
+
+We understand you're busy, so we wanted to share a few resources that might be helpful:
+
+[Link to Case Studies]
+[Link to Product Demo]
+[Link to Pricing Information]
+
+If you'd like to discuss how we can help {!$Record.Company}, we're here whenever you're ready.
+
+No pressure - just want to make sure you have what you need!
+
+Best regards,
+Sales Team</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>Resources to Help You Decide</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.Email</elementReference>
+            </value>
+        </inputParameters>
+    </actionCalls>
+
+    <status>Active</status>
+</Flow>

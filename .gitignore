@@ -1,0 +1,20 @@
+# Salesforce cache
+.sfdx/
+.sf/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Backup files
+*~
+*.bak
